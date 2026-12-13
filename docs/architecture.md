@@ -143,7 +143,7 @@ Spydr uses **one** job stack: **pg-boss** on Postgres (schema `pgboss`), not Red
 |------|----------|
 | Enqueue (API) | `apps/api/src/infra/jobs/` |
 | Cross-cutting refresh | `EmbeddingAwareCommandBus` after tracked commands |
-| Consumers | `apps/worker` (project embeddings, active-note analyze, todo-stale) |
+| Consumers | `apps/worker` (project embeddings, active-note analyze) |
 | Schema migrate | `npm run db:pgboss:migrate` (renames legacy `bullmq` → `pgboss` when needed) |
 
 Do not add a second queue system. Shared queue name constants live in `@spydr/shared`.

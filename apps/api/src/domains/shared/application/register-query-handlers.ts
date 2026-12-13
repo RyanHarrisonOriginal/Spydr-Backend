@@ -35,7 +35,6 @@ import {
   ListTasksQueryHandler,
   GetTaskQueryHandler,
 } from "../../tasks/queries/index.js";
-import { ListTodoItemsQueryHandler } from "../../todos/queries/index.js";
 import {
   GetProjectTemplateQueryHandler,
   ListProjectTemplatesQueryHandler,
@@ -81,7 +80,6 @@ export function registerQueryHandlers(
     new ListResourcesQueryHandler(repositories.resourceViews),
     new ListTasksQueryHandler(repositories.taskViews),
     new GetTaskQueryHandler(repositories.taskViews),
-    new ListTodoItemsQueryHandler(repositories.todoViews),
     new ListProjectTemplatesQueryHandler(repositories.projectTemplateViews),
     new GetProjectTemplateQueryHandler(repositories.projectTemplateViews),
     new ListTemplateSpawnedProjectsQueryHandler(
