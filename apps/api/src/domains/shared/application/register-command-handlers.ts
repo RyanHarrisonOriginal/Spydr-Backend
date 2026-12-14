@@ -37,6 +37,7 @@ import {
 } from "../../projects/commands/index.js";
 import {
   UpdateTaskCommandHandler,
+  SetDownstreamBlocksCommandHandler,
   CompleteTaskCommandHandler,
   DeleteTaskCommandHandler,
 } from "../../tasks/commands/index.js";
@@ -133,6 +134,11 @@ export function registerCommandHandlers(
       repositories.people,
       repositories.taskViews,
       repositories.projects
+    ),
+    new SetDownstreamBlocksCommandHandler(
+      repositories.tasks,
+      repositories.projects,
+      repositories.taskViews
     ),
     new CompleteTaskCommandHandler(repositories.tasks, repositories.taskViews),
     new DeleteTaskCommandHandler(repositories.tasks),

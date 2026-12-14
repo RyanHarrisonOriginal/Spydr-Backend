@@ -3,7 +3,6 @@ import type { IPersonRepository } from "../../people/repository.js";
 import type { IProjectRepository } from "../../projects/repository.js";
 import type { ITaskUpdateModelInput } from "../mappers/index.js";
 import { parseTaskFollowUpAt, type ITaskUpdateInput } from "../models/index.js";
-import type { TaskNode } from "../models/index.js";
 import type { ITaskRepository } from "../repository.js";
 import type { ITaskListItem, ITaskViews } from "../views.js";
 
@@ -29,19 +28,28 @@ function hasTaskFieldUpdates(input: ITaskUpdateModelInput): boolean {
 
 export async function assertBlockingTask(
   tasks: ITaskRepository,
+  projects: IProjectRepository,
   orgId: string,
   taskId: string | null,
   blockedByNodeId: string | null | undefined
-): Promise<TaskNode | null> {
+): Promise<{ id: string; title: string; nodeType: "task" | "project" } | null> {
   if (!blockedByNodeId) return null;
   if (taskId && blockedByNodeId === taskId) {
     throw new Error("Invalid task status: a task cannot block itself");
   }
-  const blocker = await tasks.get({ id: blockedByNodeId, orgId });
-  if (!blocker || blocker.isDeleted) {
-    throw new Error("Invalid blocking task");
+  const taskBlocker = await tasks.get({ id: blockedByNodeId, orgId });
+  if (taskBlocker && !taskBlocker.isDeleted) {
+    return { id: taskBlocker.id, title: taskBlocker.title, nodeType: "task" };
   }
-  return blocker;
+  const projectBlocker = await projects.get({ id: blockedByNodeId, orgId });
+  if (projectBlocker && !projectBlocker.isDeleted) {
+    return {
+      id: projectBlocker.id,
+      title: projectBlocker.title,
+      nodeType: "project",
+    };
+  }
+  throw new Error("Invalid blocking task");
 }
 
 function parseTaskDueDate(value: string | null | undefined): Date | null {
@@ -120,6 +128,7 @@ export class UpdateTaskCommandHandler
 
     await assertBlockingTask(
       this.tasks,
+      this.projects,
       command.orgId,
       command.taskId,
       taskInput.blockedByNodeId

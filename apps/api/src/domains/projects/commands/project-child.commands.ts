@@ -46,6 +46,7 @@ export class UpdateProjectChildCommandHandler
     if (command.kind === "task") {
       await assertBlockingTask(
         this.tasks,
+        this.projects,
         command.orgId,
         command.childId,
         command.input.blockedByNodeId

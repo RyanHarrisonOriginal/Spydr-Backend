@@ -62,6 +62,7 @@ export class AddTasksToProjectCommandHandler
       );
       await assertBlockingTask(
         this.tasks,
+        this.projects,
         command.orgId,
         null,
         input.blockedByNodeId

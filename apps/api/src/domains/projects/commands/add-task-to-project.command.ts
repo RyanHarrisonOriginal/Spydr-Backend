@@ -76,6 +76,7 @@ export class AddTaskToProjectCommandHandler
     );
     const blocker = await assertBlockingTask(
       this.tasks,
+      this.projects,
       command.orgId,
       null,
       command.input.blockedByNodeId
@@ -88,7 +89,11 @@ export class AddTaskToProjectCommandHandler
     });
     task.assertInitialStatusContext();
     const created = blocker
-      ? task.withBlockedBy({ id: blocker.id, title: blocker.title })
+      ? task.withBlockedBy({
+          id: blocker.id,
+          title: blocker.title,
+          nodeType: blocker.nodeType,
+        })
       : task;
     project.addTask(task);
 

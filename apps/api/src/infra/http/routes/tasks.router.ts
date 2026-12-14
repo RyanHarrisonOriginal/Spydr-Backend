@@ -11,6 +11,7 @@ export function createTasksRouter(
   const router = Router();
 
   router.get("/", controller.list);
+  router.put("/blocking/:blockerNodeId", controller.setBlocking);
   router.get("/:id", controller.get);
   router.patch("/:id", controller.update);
   router.post("/:id/complete", controller.complete);

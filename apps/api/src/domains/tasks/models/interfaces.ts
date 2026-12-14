@@ -4,6 +4,7 @@ import type { PersonNode } from "../../people/models/index.js";
 export interface ITaskBlockerRef {
   id: string;
   title: string;
+  nodeType?: "task" | "project";
 }
 
 export interface ITaskDetailsProps extends ITimestampedDetails {

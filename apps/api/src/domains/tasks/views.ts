@@ -14,4 +14,5 @@ export interface ITaskListItem {
 export interface ITaskViews {
   listByOrg(orgId: string): Promise<ITaskListItem[]>;
   getListItem(orgId: string, taskId: string): Promise<ITaskListItem | null>;
+  listIdsBlockedBy(orgId: string, blockerNodeId: string): Promise<string[]>;
 }

@@ -103,6 +103,17 @@ export class PostgresTaskViews implements ITaskViews {
     };
   }
 
+  async listIdsBlockedBy(orgId: string, blockerNodeId: string): Promise<string[]> {
+    const rows = await this.db.spydrTaskDetails.findMany({
+      where: {
+        blockedByNodeId: blockerNodeId,
+        node: { orgId, nodeType: "task", isDeleted: false },
+      },
+      select: { nodeId: true },
+    });
+    return rows.map((row) => row.nodeId);
+  }
+
   private async attachAssignees(
     orgId: string,
     tasks: TaskNode[]
@@ -187,16 +198,25 @@ export async function attachBlockedBy(
   ];
   if (blockerIds.length === 0) return tasks;
 
-  const rows = await db.spydrNode.findMany({
-    where: {
-      orgId,
-      id: { in: blockerIds },
-      nodeType: "task",
-      isDeleted: false,
-    },
-    select: { id: true, title: true },
-  });
-  const blockerById = new Map(rows.map((row) => [row.id, { id: row.id, title: row.title }]));
+    const rows = await db.spydrNode.findMany({
+      where: {
+        orgId,
+        id: { in: blockerIds },
+        nodeType: { in: ["task", "project"] },
+        isDeleted: false,
+      },
+      select: { id: true, title: true, nodeType: true },
+    });
+    const blockerById = new Map(
+      rows.map((row) => [
+        row.id,
+        {
+          id: row.id,
+          title: row.title,
+          nodeType: row.nodeType === "project" ? ("project" as const) : ("task" as const),
+        },
+      ])
+    );
 
   return tasks.map((task) => {
     const blockerId = task.details?.blockedByNodeId;

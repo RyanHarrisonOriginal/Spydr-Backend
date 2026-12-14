@@ -5,6 +5,7 @@ import {
   UpdateTaskCommand,
   CompleteTaskCommand,
   DeleteTaskCommand,
+  SetDownstreamBlocksCommand,
   type IUpdateTaskInput,
 } from "../../../domains/tasks/commands/index.js";
 import type { IQueryBus } from "../../../domains/shared/application/index.js";
@@ -109,6 +110,46 @@ export class TasksController {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Failed to complete task" });
+    }
+  };
+
+  setBlocking = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const ctx = getOrgContext(req, res);
+      if (!ctx) return;
+
+      const taskIds = req.body?.taskIds;
+      if (!Array.isArray(taskIds) || taskIds.some((id) => typeof id !== "string")) {
+        res.status(400).json({ message: "Invalid downstream task" });
+        return;
+      }
+
+      const saved = await this.commandBus.execute<
+        SetDownstreamBlocksCommand,
+        string[] | null
+      >(
+        new SetDownstreamBlocksCommand(
+          ctx.userId,
+          ctx.orgId,
+          req.params.blockerNodeId,
+          taskIds
+        )
+      );
+
+      if (!saved) {
+        res.status(404).json({ message: "Blocker not found" });
+        return;
+      }
+
+      res.json({ taskIds: saved });
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Invalid")) {
+        res.status(400).json({ message: error.message });
+        return;
+      }
+
+      console.error(error);
+      res.status(500).json({ message: "Failed to update blocking tasks" });
     }
   };
 

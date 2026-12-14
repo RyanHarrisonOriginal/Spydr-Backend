@@ -12,6 +12,12 @@ export interface ITaskProjectResponse {
   title: string;
 }
 
+export interface ITaskBlockerResponse {
+  id: string;
+  title: string;
+  nodeType?: "task" | "project";
+}
+
 export interface ITaskResponse {
   id: string;
   userId: string;
@@ -31,7 +37,7 @@ export interface ITaskResponse {
   deletedAt: string | null;
   project: ITaskProjectResponse | null;
   assignee: IPersonResponse | null;
-  blockedBy: ITaskProjectResponse | null;
+  blockedBy: ITaskBlockerResponse | null;
   details: {
     emoji: string | null;
     dueDate: string | null;
